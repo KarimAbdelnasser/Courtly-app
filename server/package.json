@@ -1,0 +1,31 @@
+{
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "pg": "^8.23.1"
+  },
+  "description": "Courtly backend \u2014 padel court booking that survives two people booking at once",
+  "devDependencies": {
+    "@types/jest": "^29.5.14",
+    "@types/node": "^20.19.43",
+    "@types/pg": "^8.23.1",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.4.15",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "main": "dist/index.js",
+  "name": "courtly-server",
+  "private": true,
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts",
+    "start:prod": "node dist/index.js",
+    "test": "NODE_OPTIONS=--experimental-vm-modules jest --runInBand",
+    "typecheck": "tsc -p ."
+  },
+  "version": "1.0.0"
+}

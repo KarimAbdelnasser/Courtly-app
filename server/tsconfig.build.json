@@ -1,0 +1,1 @@
+{"compilerOptions":{"noEmit":false,"outDir":"dist","rootDir":"src","sourceMap":true,"types":["node"]},"extends":"./tsconfig.json","include":["src"]}

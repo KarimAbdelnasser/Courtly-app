@@ -1,0 +1,6 @@
+// Top-level build file. No third-party runtime dependencies are used by the
+// app itself (framework UI + HttpURLConnection + org.json only), which keeps
+// the APK small and the supply chain minimal. See README.md.
+plugins {
+    id 'com.android.application' version '8.13.0' apply false
+}

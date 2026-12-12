@@ -1,0 +1,75 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Release signing is read from ../keystore.properties (gitignored).
+// Copy keystore.properties.example to keystore.properties and fill it in.
+// Without it, debug builds work and release builds are unsigned.
+def keystorePropsFile = rootProject.file('keystore.properties')
+def keystoreProps = new Properties()
+if (keystorePropsFile.exists()) {
+    keystoreProps.load(new FileInputStream(keystorePropsFile))
+}
+
+// API base URL: placeholder default, override with
+//   -PcourtlyApiBaseUrl=https://your-api.example.com
+// It can also be changed at runtime on the sign-in screen (persisted).
+def apiBaseUrl = (project.findProperty('courtlyApiBaseUrl')
+        ?: 'https://courtly-app.onrender.com').toString()
+
+android {
+    namespace 'app.courtly'
+    compileSdk 36
+
+    defaultConfig {
+        // TODO before first Play upload: confirm this applicationId is final.
+        // It can never change once published.
+        applicationId 'app.courtly'
+        minSdk 24
+        targetSdk 36
+        versionCode 1
+        versionName '1.0.0'
+        buildConfigField 'String', 'API_BASE_URL', "\"${apiBaseUrl}\""
+    }
+
+    signingConfigs {
+        if (keystorePropsFile.exists()) {
+            release {
+                storeFile file(keystoreProps['storeFile'])
+                storePassword keystoreProps['storePassword']
+                keyAlias keystoreProps['keyAlias']
+                keyPassword keystoreProps['keyPassword']
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'),
+                    'proguard-rules.pro'
+            if (keystorePropsFile.exists()) {
+                signingConfig signingConfigs.release
+            }
+        }
+        debug {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+}
+
+// No third-party dependencies on purpose: framework UI, HttpURLConnection
+// and org.json cover every core flow. Add a dependency only with a clear
+// justification recorded here.
+dependencies {
+}
