@@ -158,11 +158,11 @@ const I18N = {
 
 /* ---------------- seeded demo data ---------------- */
 const AMENITIES = {
-  parking:{ic:"🅿️",ar:"ركنة عربيات",en:"Parking"}, cafe:{ic:"☕",ar:"كافيه",en:"Café"},
-  showers:{ic:"🚿",ar:"دُش وغرف تغيير",en:"Showers"}, rackets:{ic:"🎾",ar:"تأجير مضارب",en:"Racket rental"},
-  shop:{ic:"🛍️",ar:"متجر رياضي",en:"Pro shop"}, ac:{ic:"❄️",ar:"تكييف",en:"Air-con"},
-  wifi:{ic:"📶",ar:"واي فاي",en:"Wi-Fi"}, physio:{ic:"🩺",ar:"علاج طبيعي",en:"Physio"},
-  kids:{ic:"🧒",ar:"أكاديمية ناشئين",en:"Kids academy"}, lounge:{ic:"🛋️",ar:"لاونج",en:"Lounge"},
+  parking:{ic:"parking",ar:"ركنة عربيات",en:"Parking"}, cafe:{ic:"coffee",ar:"كافيه",en:"Café"},
+  showers:{ic:"shower",ar:"دُش وغرف تغيير",en:"Showers"}, rackets:{ic:"racket",ar:"تأجير مضارب",en:"Racket rental"},
+  shop:{ic:"shop",ar:"متجر رياضي",en:"Pro shop"}, ac:{ic:"snow",ar:"تكييف",en:"Air-con"},
+  wifi:{ic:"wifi",ar:"واي فاي",en:"Wi-Fi"}, physio:{ic:"physio",ar:"علاج طبيعي",en:"Physio"},
+  kids:{ic:"kids",ar:"أكاديمية ناشئين",en:"Kids academy"}, lounge:{ic:"lounge",ar:"لاونج",en:"Lounge"},
 };
 const VENUES = [
   {id:"volt-zamalek",nameAr:"فولت بادل — الزمالك",nameEn:"Volt Padel — Zamalek",city:"cairo",cityAr:"القاهرة",cityEn:"Cairo",areaAr:"الزمالك",areaEn:"Zamalek",indoor:true,rating:4.9,reviews:1240,courts:6,price:550,dist:2.4,hue:96,amenities:["ac","cafe","showers","rackets","lounge","wifi"],
@@ -256,10 +256,10 @@ function demoSeed(){
       {id:"g5",venueId:"pyramid-view",date:todayStr(2),hour:17,level:"beginner",hostAr:"حسن علي",hostEn:"Hassan Aly",players:["حسن علي","دينا سمير","فارس وليد","مريم عادل"],needed:0,price:228,noteAr:"وقت الغروب",noteEn:"Sunset slot"},
     ],
     notifs:[
-      {id:"n1",ic:"🎾",read:false,mins:35,titleAr:"تذكير بمباراة بكره",titleEn:"Match reminder for tomorrow",bodyAr:"فولت بادل — الزمالك، ملعب ٢، الساعة 20:00. وصل قبلها بـ ١٥ دقيقة.",bodyEn:"Volt Padel — Zamalek, court 2, at 20:00. Arrive 15 minutes early."},
-      {id:"n2",ic:"🔥",read:false,mins:180,titleAr:"معاد ذروة فضي",titleEn:"A peak slot just freed up",bodyAr:"المعادي جلاس هاوس: النهارده 19:00 بقى متاح. الحجز بيخلص بسرعة.",bodyEn:"Maadi Glasshouse: today 19:00 is open. It won't last."},
-      {id:"n3",ic:"👥",read:true,mins:1500,titleAr:"لاعب انضم للعبتك",titleEn:"A player joined your game",bodyAr:"منى خالد انضمت للعبتك في فولت بادل.",bodyEn:"Mona Khaled joined your game at Volt Padel."},
-      {id:"n4",ic:"🏷️",read:true,mins:4300,titleAr:"خصم ٢٠٪ ليك",titleEn:"20% off, just for you",bodyAr:"استخدم COURTLY20 في حجزك الجاي.",bodyEn:"Use COURTLY20 on your next booking."},
+      {id:"n1",ic:"racket",read:false,mins:35,titleAr:"تذكير بمباراة بكره",titleEn:"Match reminder for tomorrow",bodyAr:"فولت بادل — الزمالك، ملعب ٢، الساعة 20:00. وصل قبلها بـ ١٥ دقيقة.",bodyEn:"Volt Padel — Zamalek, court 2, at 20:00. Arrive 15 minutes early."},
+      {id:"n2",ic:"flame",read:false,mins:180,titleAr:"معاد ذروة فضي",titleEn:"A peak slot just freed up",bodyAr:"المعادي جلاس هاوس: النهارده 19:00 بقى متاح. الحجز بيخلص بسرعة.",bodyEn:"Maadi Glasshouse: today 19:00 is open. It won't last."},
+      {id:"n3",ic:"users",read:true,mins:1500,titleAr:"لاعب انضم للعبتك",titleEn:"A player joined your game",bodyAr:"منى خالد انضمت للعبتك في فولت بادل.",bodyEn:"Mona Khaled joined your game at Volt Padel."},
+      {id:"n4",ic:"tag",read:true,mins:4300,titleAr:"خصم ٢٠٪ ليك",titleEn:"20% off, just for you",bodyAr:"استخدم COURTLY20 في حجزك الجاي.",bodyEn:"Use COURTLY20 on your next booking."},
     ],
     venueState:{}, taken:{}, waitlist:[],
   };
@@ -312,7 +312,8 @@ async function api(path, opts={}){
     });
     clearTimeout(timer);
     const data = await res.json().catch(()=>({}));
-    if (!res.ok) { const e = new Error(data.error || data.message || res.status); e.status = res.status; e.data = data; throw e; }
+    if (!res.ok) { const msg = (data.error && (data.error.message || data.error.code)) || data.message || data.error || ("HTTP " + res.status);
+      const e = new Error(typeof msg === "string" ? msg : "HTTP " + res.status); e.status = res.status; e.data = data; throw e; }
     return data;
   }catch(e){ clearTimeout(timer); throw e; }
 }
@@ -391,6 +392,61 @@ function courtSVG(hue, variant=0, label=""){
 const logoSVG = `<svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><rect x="7" y="15" width="50" height="34" rx="4" fill="none" stroke="#c8f542" stroke-width="4"/><path d="M32 15v34M7 32h50" stroke="#c8f542" stroke-width="2.5"/><circle cx="49" cy="12" r="7" fill="#c8f542"/></svg>`;
 const stars = r => "★".repeat(Math.round(r)) + "☆".repeat(5-Math.round(r));
 
+
+/* ---------------- inline SVG icon set (no emoji icons) ---------------- */
+const ICON_PATHS = {
+  bell:'<path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/>',
+  pin:'<path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11Z"/><circle cx="12" cy="10" r="2.6"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/>',
+  home:'<path d="m4 11 8-7 8 7"/><path d="M6 9.5V20h12V9.5"/>',
+  users:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M18.5 14.9c1.6.8 2.5 2.5 2.5 5.1"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-3.6 3.8-5.5 7.5-5.5s6.7 1.9 7.5 5.5"/>',
+  ball:'<circle cx="12" cy="12" r="9"/><path d="M5.5 5.5c3 3 3 10 0 13M18.5 5.5c-3 3-3 10 0 13"/>',
+  racket:'<ellipse cx="10" cy="10" rx="6.5" ry="7.5" transform="rotate(-35 10 10)"/><path d="m14.5 14.5 5.5 5.5"/><circle cx="17.5" cy="6.5" r="2.4"/>',
+  stadium:'<path d="M4 20V9l8-4 8 4v11"/><path d="M4 20h16M9 20v-6h6v6"/>',
+  lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.4"/>',
+  zap:'<path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+  hourglass:'<path d="M6 3h12M6 21h12M7.5 3c0 5 4.5 5.5 4.5 9s-4.5 4-4.5 9M16.5 3c0 5-4.5 5.5-4.5 9s4.5 4 4.5 9"/>',
+  flame:'<path d="M12 3c1 3.5-3.5 5-3.5 9a4.5 4.5 0 0 0 9 0c0-2-1-3.5-2-5-.3 1.2-1 2-2 2.5C14 7 13.5 4.5 12 3Z"/><path d="M12 21a6.5 6.5 0 0 1-6.5-6.5C5.5 9 10 7 10.5 3c3 2 8 5.5 8 11.5A6.5 6.5 0 0 1 12 21Z"/>',
+  tag:'<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9-9-9Z"/><circle cx="7.5" cy="7.5" r="1.6"/>',
+  check:'<path d="m4.5 12.5 5 5 10-11"/>',
+  checkCircle:'<circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 5-5.5"/>',
+  undo:'<path d="M8 5 4 9l4 4"/><path d="M4 9h9a7 7 0 0 1 0 14h-3"/>',
+  save:'<path d="M5 3h11l3 3v15H5Z"/><path d="M8 3v5h8V3M8 21v-7h8v7"/>',
+  card:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>',
+  phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+  cash:'<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 9.5h.01M18 14.5h.01"/>',
+  calendar:'<rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  star:'<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9L12 3.5Z"/>',
+  chart:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
+  wallet:'<path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v2"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2Z"/><circle cx="16.5" cy="15" r="1.3"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  x:'<path d="m6 6 12 12M18 6 6 18"/>',
+  parking:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M10 17V7h4a3.5 3.5 0 0 1 0 7h-4"/>',
+  coffee:'<path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9Z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17M7.5 5.5c0-1 .8-1.2.8-2.2M11.5 5.5c0-1 .8-1.2.8-2.2"/>',
+  shower:'<path d="M5 21V6a3 3 0 0 1 3-3h1"/><path d="M6 8h9l-1 3H7L6 8Z"/><path d="M8 15v.01M11 15v.01M14 15v.01M8 18.5v.01M11 18.5v.01M14 18.5v.01"/>',
+  shop:'<path d="M5 8h14l-1.2 12H6.2L5 8Z"/><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"/>',
+  snow:'<path d="M12 3v18M5 7l14 10M19 7 5 17M12 3l-2 2.5M12 3l2 2.5M12 21l-2-2.5M12 21l2-2.5"/>',
+  wifi:'<path d="M3 10a13 13 0 0 1 18 0M6.5 13.5a8.5 8.5 0 0 1 11 0M10 17a4 4 0 0 1 4 0"/><circle cx="12" cy="19.5" r="1.1" fill="currentColor"/>',
+  physio:'<path d="M12 21s-7.5-4.6-9.3-9A5.2 5.2 0 0 1 12 6a5.2 5.2 0 0 1 9.3 6C19.5 16.4 12 21 12 21Z"/><path d="M4 12h4l1.5-3 2.5 6L13.5 12H20"/>',
+  kids:'<circle cx="12" cy="7" r="3.5"/><path d="M6 21c.6-3.8 3-6 6-6s5.4 2.2 6 6"/>',
+  lounge:'<path d="M5 11V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3"/><path d="M3 13a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v4H3v-4Z"/><path d="M5 20v1M19 20v1"/>',
+};
+const icon = (name, cls="ic") => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name]||ICON_PATHS.ball}</svg>`;
+const EMOJI_ICON = {"\u{1F3BE}":"ball","\u{1F514}":"bell","\u{1F525}":"flame","\u{1F465}":"users","\u{1F3F7}":"tag","\u{1F510}":"lock","\u{1F512}":"lock","\u26A1":"zap","\u23F0":"clock","\u23F3":"hourglass","\u21A9":"undo","\u{1F4BE}":"save","\u2705":"checkCircle","\u{1F3DF}":"stadium","\u{1F464}":"user","\u{1F4CD}":"pin"};
+const iconFor = v => icon(ICON_PATHS[v] ? v : (EMOJI_ICON[v] || "ball"));
+const safeText = v => {
+  if (v == null) return "";
+  if (typeof v === "string") return v;
+  if (typeof v === "number" || typeof v === "boolean") return String(v);
+  if (v instanceof Error) return safeText(v.message);
+  if (typeof v === "object") return safeText(v.message || v.error || v.code || "");
+  return "";
+};
+
 /* ---------------- chrome: header / footer / bottom nav ---------------- */
 function route(){ const h = location.hash.replace(/^#\/?/,""); const [page, param] = h.split("/"); return { page: page || "home", param }; }
 function renderChrome(){
@@ -405,15 +461,15 @@ function renderChrome(){
     <div class="top-actions">
       ${S.demo ? `<span class="pill volt hide-m">${t("demoShort")}</span>` : ""}
       <button class="icon-btn lang-btn" data-act="lang" aria-label="Language">${S.lang==="ar"?"EN":"عربي"}</button>
-      <button class="icon-btn" data-act="theme" aria-label="${t("theme")}">${S.theme==="dark"?"☀️":"🌙"}</button>
-      <button class="icon-btn" data-act="notif" aria-label="${t("notifications")}">🔔${unread?`<span class="badge">${unread}</span>`:""}</button>
+      <button class="icon-btn" data-act="theme" aria-label="${t("theme")}">${icon(S.theme==="dark"?"sun":"moon")}</button>
+      <button class="icon-btn" data-act="notif" aria-label="${t("notifications")}">${icon("bell")}${unread?`<span class="badge">${unread}</span>`:""}</button>
       ${S.user
         ? `<a class="avatar" href="#/profile" aria-label="${t("profile")}">${esc(initials(S.user.name))}</a>`
         : `<button class="btn btn-volt btn-sm" data-act="auth">${t("login")}</button>`}
     </div>`;
-  const bn = [["home","#/","🏟️","navHome"],["games","#/games","👥","navGames"],["bookings","#/bookings","🎾","navBookings"],["profile","#/profile","👤","navProfile"]];
+  const bn = [["home","#/","stadium","navHome"],["games","#/games","users","navGames"],["bookings","#/bookings","racket","navBookings"],["profile","#/profile","user","navProfile"]];
   document.getElementById("bottomnav").innerHTML = bn.map(([p,href,ic,k])=>
-    `<a href="${href}" class="${r.page===p?"on":""}"><span class="bn-ic">${ic}</span>${t(k)}</a>`).join("");
+    `<a href="${href}" class="${r.page===p?"on":""}"><span class="bn-ic">${icon(ic)}</span>${t(k)}</a>`).join("");
   document.getElementById("footer").innerHTML = `
     <div class="footer-in">
       <div><a class="logo" href="#/"><span class="logo-mark">${logoSVG}</span><span class="logo-word">Court<em>ly</em></span></a>
@@ -427,26 +483,45 @@ function renderChrome(){
 }
 
 /* ---------------- toasts / modal / drawer ---------------- */
-function toast(title, sub="", ic="🎾", err=false){
+function toast(title, sub="", ic="ball", err=false){
+  if (title && typeof title === "object"){ sub = title.sub ?? sub; ic = title.icon ?? title.ic ?? ic; err = title.err ?? err; title = title.title ?? title.message ?? ""; }
   const el = document.createElement("div");
   el.className = "toast" + (err?" err":"");
-  el.innerHTML = `<span class="t-ic">${ic}</span><span><b>${esc(title)}</b>${sub?`<span>${esc(sub)}</span>`:""}</span>`;
+  el.innerHTML = `<span class="t-ic">${iconFor(ic)}</span><span class="t-body"><b>${esc(safeText(title))}</b>${safeText(sub)?`<span>${esc(safeText(sub))}</span>`:""}</span>`;
   document.getElementById("toastRoot").appendChild(el);
   setTimeout(()=>{ el.classList.add("out"); setTimeout(()=>el.remove(),320); }, 4600);
 }
+let scrollLockY = null;
+function lockScroll(){
+  if (scrollLockY !== null) return;
+  scrollLockY = window.scrollY;
+  document.body.style.position = "fixed";
+  document.body.style.top = `-${scrollLockY}px`;
+  document.body.style.insetInline = "0";
+  document.body.style.width = "100%";
+}
+function unlockScroll(){
+  if (scrollLockY === null) return;
+  const y = scrollLockY; scrollLockY = null;
+  document.body.style.position = ""; document.body.style.top = "";
+  document.body.style.insetInline = ""; document.body.style.width = "";
+  window.scrollTo({ top:y, behavior:"instant" });
+}
 function openModal(html){
+  lockScroll();
   document.getElementById("modalRoot").innerHTML =
     `<div class="scrim" data-act="close-modal"></div><div class="modal-wrap"><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`;
 }
-function closeModal(){ document.getElementById("modalRoot").innerHTML = ""; }
+function closeModal(){ document.getElementById("modalRoot").innerHTML = ""; if (!document.querySelector(".drawer")) unlockScroll(); }
 function openDrawer(html){
+  lockScroll();
   document.getElementById("drawerRoot").innerHTML =
     `<div class="scrim" data-act="close-drawer"></div><aside class="drawer" role="dialog" aria-modal="true">${html}</aside>`;
 }
-function closeDrawer(){ document.getElementById("drawerRoot").innerHTML = ""; stopHoldTimer(); }
+function closeDrawer(){ document.getElementById("drawerRoot").innerHTML = ""; stopHoldTimer(); if (!document.querySelector(".modal")) unlockScroll(); }
 const modalHead = (title, sub="") => `
   <div class="drawer-head"><div><h2>${title}</h2>${sub?`<p class="muted">${sub}</p>`:""}</div>
-  <button class="x-btn" data-act="close-modal" aria-label="×">✕</button></div>`;
+  <button class="x-btn" data-act="close-modal" aria-label="Close">${icon("x")}</button></div>`;
 
 /* ---------------- HOME ---------------- */
 function filteredVenues(){
@@ -469,15 +544,15 @@ function venueCard(v, i){
     <a href="#/venue/${v.id}" aria-label="${esc(venueName(v))}">
       <div class="venue-art">${courtSVG(v.hue, i%3, venueName(v))}
         <div class="art-badges">
-          <span class="pill">${v.indoor?"🏠 "+t("indoor"):"☀️ "+t("outdoor")}</span>
+          <span class="pill">${icon(v.indoor?"home":"sun","ic ic-sm")} ${v.indoor?t("indoor"):t("outdoor")}</span>
           <span class="pill volt">★ <span class="num">${v.rating.toFixed(1)}</span></span>
         </div></div></a>
     <div class="venue-body">
       <h3><a href="#/venue/${v.id}">${esc(venueName(v))}</a></h3>
-      <div class="venue-meta"><span>📍 ${esc(areaName(v))}، ${esc(cityName(v))}</span>
+      <div class="venue-meta"><span class="meta-ic">${icon("pin","ic ic-sm")} ${esc(areaName(v))}، ${esc(cityName(v))}</span>
         <span class="num">${v.dist} ${t("km")}</span><span>•</span>
         <span><span class="num">${v.courts}</span> ${t("courts")}</span></div>
-      <div class="amen-row">${v.amenities.slice(0,4).map(a=>`<span class="amen">${AMENITIES[a].ic} ${AMENITIES[a][S.lang]}</span>`).join("")}</div>
+      <div class="amen-row">${v.amenities.slice(0,4).map(a=>`<span class="amen">${icon(AMENITIES[a].ic,"ic ic-sm")} ${AMENITIES[a][S.lang]}</span>`).join("")}</div>
       <div class="venue-foot">
         <div class="price-from"><small>${t("from")}</small><b>${money(v.price)}</b> <span>${t("egp")} ${t("perHour")}</span></div>
         <a class="btn btn-ink btn-sm" href="#/venue/${v.id}">${t("bookNow")} ←</a>
@@ -495,7 +570,7 @@ function viewHome(){
   const list = filteredVenues();
   const cities = [["all",t("allCities")],["cairo",S.lang==="ar"?"القاهرة":"Cairo"],["giza",S.lang==="ar"?"الجيزة":"Giza"],["alex",S.lang==="ar"?"الإسكندرية":"Alexandria"]];
   const tickerItems = S.venues.slice(0,8).map(v=>
-    `<span class="tick-item">🎾 ${esc(venueName(v))} <b class="num">${money(v.price)} ${t("egp")}</b> ★ <span class="num">${v.rating.toFixed(1)}</span></span>`).join("");
+    `<span class="tick-item">${icon("ball","ic ic-sm")} ${esc(venueName(v))} <b class="num">${money(v.price)} ${t("egp")}</b> ★ <span class="num">${v.rating.toFixed(1)}</span></span>`).join("");
   return `<div class="view">
   <section class="hero"><div class="hero-grid">
     <div>
@@ -503,8 +578,8 @@ function viewHome(){
       <h1>${t("heroTitle1")}<br><span class="hl">${t("heroTitle2")}</span></h1>
       <p class="lead">${t("heroLead")}</p>
       <form class="hero-search" id="heroSearch">
-        <label class="field"><span>🔎</span><input id="heroQ" type="search" placeholder="${t("heroSearchPh")}" value="${esc(f.q)}" autocomplete="off"></label>
-        <label class="field city"><span>📍</span>
+        <label class="field"><span class="field-ic">${icon("search")}</span><input id="heroQ" type="search" placeholder="${t("heroSearchPh")}" value="${esc(f.q)}" autocomplete="off"></label>
+        <label class="field city"><span class="field-ic">${icon("pin")}</span>
           <select id="heroCity">${cities.map(([c,l])=>`<option value="${c}" ${f.city===c?"selected":""}>${l}</option>`).join("")}</select></label>
         <button class="btn btn-volt" type="submit">${t("search")}</button>
       </form>
@@ -525,7 +600,7 @@ function viewHome(){
           <span class="pill" style="margin-inline-start:auto">${money(770)} ${t("egp")}</span>
         </div>
       </div>
-      <div class="float-chip fc-b"><span style="font-size:1.4rem">👥</span><span><span class="num">47</span> ${t("playersLooking")}<small><a href="#/games" style="text-decoration:underline">${t("joinGame")} ←</a></small></span></div>
+      <div class="float-chip fc-b"><span class="fc-ic">${icon("users")}</span><span><span class="num">47</span> ${t("playersLooking")}<small><a href="#/games" style="text-decoration:underline">${t("joinGame")} ←</a></small></span></div>
     </div>
   </div></section>
   <div class="ticker" aria-hidden="true"><div class="ticker-track">${tickerItems}</div><div class="ticker-track">${tickerItems}</div></div>
@@ -536,7 +611,7 @@ function viewHome(){
       <span class="pill soft"><span class="num">${list.length}</span> ${t("results")}</span></div>
     <div class="filters">
       <div class="filters-row">
-        <label class="search-box"><span>🔎</span><input id="fQ" type="search" placeholder="${t("searchPh")}" value="${esc(f.q)}" autocomplete="off"></label>
+        <label class="search-box"><span class="field-ic">${icon("search")}</span><input id="fQ" type="search" placeholder="${t("searchPh")}" value="${esc(f.q)}" autocomplete="off"></label>
         <div class="seg" role="group" aria-label="type">
           ${[["both",t("both")],["indoor",t("indoor")],["outdoor",t("outdoor")]].map(([v,l])=>
             `<button data-act="ftype" data-v="${v}" class="${f.type===v?"on":""}">${l}</button>`).join("")}
@@ -620,7 +695,7 @@ async function viewVenue(id){
       <div><h1>${esc(venueName(v))}</h1>
         <div class="venue-meta" style="margin-top:7px;font-size:1rem">
           <span class="stars">${stars(v.rating)}</span><b class="num">${v.rating.toFixed(1)}</b>
-          <span>•</span><span>📍 ${esc(areaName(v))}، ${esc(cityName(v))}</span>
+          <span>•</span><span class="meta-ic">${icon("pin","ic ic-sm")} ${esc(areaName(v))}، ${esc(cityName(v))}</span>
           <span>•</span><span class="num">${v.dist} ${t("km")}</span></div></div>
       <div class="price-from" style="text-align:end"><small>${t("from")}</small>
         <b>${money(v.price)}</b> <span>${t("egp")} ${t("perHour")}</span></div>
@@ -629,7 +704,7 @@ async function viewVenue(id){
       <div style="display:flex;flex-direction:column;gap:18px;min-width:0">
         <section class="card"><h3>${t("about")}</h3><p class="muted">${esc(S.lang==="ar"?v.aboutAr:v.aboutEn)}</p>
           <h3 style="margin-top:22px">${t("amenities")}</h3>
-          <div class="amen-grid">${v.amenities.map(a=>`<div class="amen-item"><span class="ai">${AMENITIES[a].ic}</span>${AMENITIES[a][S.lang]}</div>`).join("")}</div>
+          <div class="amen-grid">${v.amenities.map(a=>`<div class="amen-item"><span class="ai">${icon(AMENITIES[a].ic)}</span>${AMENITIES[a][S.lang]}</div>`).join("")}</div>
         </section>
         <section class="card"><h3>${t("courtsList")}</h3>
           ${courtsOf(v).map(c=>`<div class="court-row">
@@ -646,7 +721,7 @@ async function viewVenue(id){
         </section>
       </div>
       <aside class="card sticky-card">
-        <h3>🎾 ${t("pickSlot")}</h3>
+        <h3 class="h-ic">${icon("calendar")} ${t("pickSlot")}</h3>
         <p class="muted small" style="margin-bottom:14px">${t("pickSlotSub")}</p>
         <div class="price-rows" style="border:none;margin:0;padding:0">
           <div class="price-row"><span>${t("legendOpen")} • ${dateLabel(S.slotDate)}</span><b>${openCount}</b></div>
@@ -654,7 +729,7 @@ async function viewVenue(id){
           <div class="price-row"><span>${t("legendPeak")} <span class="time">18:00–22:00</span></span><b>×1.4</b></div>
         </div>
         <a class="btn btn-volt btn-block" href="#slots" data-act="scroll-slots" style="margin-top:16px">${t("bookNow")} ↓</a>
-        ${S.demo?`<button class="btn btn-ghost btn-block" data-act="race" style="margin-top:10px">⚡ ${t("raceBtn")}</button>
+        ${S.demo?`<button class="btn btn-ghost btn-block" data-act="race" style="margin-top:10px">${icon("zap","ic ic-sm")} ${t("raceBtn")}</button>
         <p class="hint small muted" style="margin-top:9px">${t("raceHint")}</p>`:""}
       </aside>
     </div>
@@ -700,18 +775,18 @@ function priceBreakdown(){
   return { sub, disc, fee, total: Math.max(0, sub - disc + fee) };
 }
 async function startHold(slot, opts={}){
-  if (!S.user){ openAuth("login", ()=>startHold(slot, opts)); toast(t("loginFirst"), t("loginFirstSub"), "🔐"); return; }
+  if (!S.user){ openAuth("login", ()=>startHold(slot, opts)); toast(t("loginFirst"), t("loginFirstSub"), "lock"); return; }
   const v = S.slotVenue;
   /* simulated race: another player wins this one */
   if (opts.race){
     DEMO.taken[slot.id] = "booked"; saveDemo();
     await refreshSlots(slot.id);
-    openModal(`${modalHead("⚡ " + t("raceLost"), t("raceLostSub"))}
+    openModal(`${modalHead(t("raceLost"), t("raceLostSub"))}
       <div class="summary-card"><div class="sc-title">${esc(venueName(v))}</div>
         <p class="muted">${dateLabel(slot.date)} • <span class="time">${fmtTime(slot.hour)}</span> • ${t("court")} <span class="num">${slot.court}</span></p></div>
       <button class="btn btn-volt btn-block" data-act="waitlist" data-id="${esc(slot.id)}">⏳ ${t("waitlistJoin")}</button>
       <button class="btn btn-ghost btn-block" data-act="close-modal" style="margin-top:10px">${t("pickSlot")}</button>`);
-    toast(t("raceLost"), t("raceLostSub"), "⚡", true);
+    toast(t("raceLost"), t("raceLostSub"), "zap", true);
     return;
   }
   let holdId = uid("hold_");
@@ -720,7 +795,7 @@ async function startHold(slot, opts={}){
       const d = await api("/api/holds", { method:"POST", body:{ slotId: slot.id } });
       holdId = d.id || d.holdId || holdId;
     }catch(e){
-      if (e.status === 409){ toast(t("slotTaken"), t("heldByOther"), "⚡", true); refreshSlots(slot.id); return; }
+      if (e.status === 409){ toast(t("slotTaken"), t("heldByOther"), "zap", true); refreshSlots(slot.id); return; }
       setDemo(true);
     }
   }
@@ -735,7 +810,7 @@ function renderCheckout(){
   const C = 2 * Math.PI * 25;
   openDrawer(`
     <div class="drawer-head"><h2>${t("checkout")}</h2>
-      <button class="x-btn" data-act="close-drawer" aria-label="×">✕</button></div>
+      <button class="x-btn" data-act="close-drawer" aria-label="Close">${icon("x")}</button></div>
     <div class="hold-banner">
       <div class="ring-wrap" id="ringWrap">
         <svg width="58" height="58" viewBox="0 0 58 58">
@@ -744,25 +819,25 @@ function renderCheckout(){
             stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="0"/>
         </svg><div class="ring-time" id="ringTime">2:00</div>
       </div>
-      <div style="flex:1;min-width:0"><b>🔒 ${t("holdFor")}</b><span>${t("holdSub")}</span>
+      <div style="flex:1;min-width:0"><b class="h-ic">${icon("lock","ic ic-sm")} ${t("holdFor")}</b><span>${t("holdSub")}</span>
         <div class="hold-bar"><i id="holdBar" style="width:100%"></i></div></div>
     </div>
     <div class="summary-card">
       <div style="border-radius:14px;overflow:hidden;height:104px;margin-bottom:14px">${courtSVG(h.venue.hue,1)}</div>
       <div class="sc-title">${esc(venueName(h.venue))}</div>
-      <p class="muted">📍 ${esc(areaName(h.venue))}، ${esc(cityName(h.venue))}</p>
+      <p class="muted meta-ic">${icon("pin","ic ic-sm")} ${esc(areaName(h.venue))}، ${esc(cityName(h.venue))}</p>
       <div class="price-rows">
-        <div class="price-row"><span>📅 ${dateLabel(h.slot.date)}</span><b class="time">${fmtTime(h.slot.hour)}–${fmtTime(h.slot.hour+1)}</b></div>
-        <div class="price-row"><span>🎾 ${t("court")} <span class="num">${h.slot.court}</span> • ${h.venue.indoor?t("indoor"):t("outdoor")}</span>
-          ${h.slot.peak?`<span class="pill volt">🔥 ${t("legendPeak")}</span>`:`<b>1 ${t("hour")}</b>`}</div>
+        <div class="price-row"><span class="meta-ic">${icon("calendar","ic ic-sm")} ${dateLabel(h.slot.date)}</span><b class="time">${fmtTime(h.slot.hour)}–${fmtTime(h.slot.hour+1)}</b></div>
+        <div class="price-row"><span class="meta-ic">${icon("racket","ic ic-sm")} ${t("court")} <span class="num">${h.slot.court}</span> • ${h.venue.indoor?t("indoor"):t("outdoor")}</span>
+          ${h.slot.peak?`<span class="pill volt">${icon("flame","ic ic-sm")} ${t("legendPeak")}</span>`:`<b>1 ${t("hour")}</b>`}</div>
       </div>
     </div>
     <form class="promo-row" id="promoForm">
       <input id="promoInput" placeholder="${t("promoPh")}" value="${esc(h.promo||"")}" autocomplete="off" aria-label="${t("promoPh")}">
       <button class="btn btn-ghost" type="submit">${t("apply")}</button>
     </form>
-    ${h.promo ? `<p class="promo-ok">✓ ${t("promoOk")}: <span class="num">${esc(h.promo)}</span></p>`
-              : `<p class="muted small" style="margin:-6px 0 14px">🏷️ ${t("promoHint")}</p>`}
+    ${h.promo ? `<p class="promo-ok">${icon("check","ic ic-sm")} ${t("promoOk")}: <span class="num">${esc(h.promo)}</span></p>`
+              : `<p class="muted small" style="margin:-6px 0 14px">${icon("tag","ic ic-sm")} ${t("promoHint")}</p>`}
     <div class="summary-card"><div class="price-rows" style="border:none;margin:0;padding:0">
       <div class="price-row"><span>${t("subtotal")}${h.slot.peak?` <small>(${t("peakNote")})</small>`:""}</span><b>${money(p.sub)} ${t("egp")}</b></div>
       ${p.disc?`<div class="price-row discount"><span>${t("discount")} (${esc(h.promo)})</span><b>−${money(p.disc)} ${t("egp")}</b></div>`:""}
@@ -771,10 +846,10 @@ function renderCheckout(){
     </div></div>
     <h3 style="font-weight:900;margin-bottom:11px">${t("payMethod")}</h3>
     <div class="pay-methods">
-      ${[["card","💳",t("payCard")],["wallet","📱",t("payWallet")],["cash","💵",t("payCash")]].map(([m,ic,l])=>
-        `<button class="pay-method ${h.method===m?"on":""}" data-act="paymethod" data-v="${m}"><span class="pm-ic">${ic}</span>${l}</button>`).join("")}
+      ${[["card","card",t("payCard")],["wallet","phone",t("payWallet")],["cash","cash",t("payCash")]].map(([m,ic,l])=>
+        `<button class="pay-method ${h.method===m?"on":""}" data-act="paymethod" data-v="${m}"><span class="pm-ic">${icon(ic)}</span>${l}</button>`).join("")}
     </div>
-    <button class="btn btn-volt btn-lg btn-block" id="payBtn" data-act="pay">🔒 ${t("payNow")} • <span class="num">${money(p.total)} ${t("egp")}</span></button>
+    <button class="btn btn-volt btn-lg btn-block" id="payBtn" data-act="pay">${icon("lock","ic ic-sm")} ${t("payNow")} • <span class="num">${money(p.total)} ${t("egp")}</span></button>
     <button class="btn btn-ghost btn-block" data-act="release-hold" style="margin-top:10px">${t("cancelHold")}</button>
     <p class="idem-note">${t("idemNote")}: ${esc(h.idem.slice(0,18))}… • ${t("idemSub")}</p>
   `);
@@ -803,7 +878,7 @@ async function releaseHold(silent){
 function expireHold(){
   releaseHold();
   closeDrawer();
-  toast(t("holdExpired"), t("holdExpiredSub"), "⏰", true);
+  toast(t("holdExpired"), t("holdExpiredSub"), "clock", true);
   refreshSlots();
 }
 async function payNow(){
@@ -820,7 +895,7 @@ async function payNow(){
       await api("/api/payments", { method:"POST", idem: h.idem,
         body:{ bookingId: booking.id, method: h.method } }).catch(()=>{});
     }catch(e){
-      if (e.status === 409){ h.paying=false; toast(t("slotTaken"), t("heldByOther"), "⚡", true); closeDrawer(); S.hold=null; refreshSlots(h.slot.id); return; }
+      if (e.status === 409){ h.paying=false; toast(t("slotTaken"), t("heldByOther"), "zap", true); closeDrawer(); S.hold=null; refreshSlots(h.slot.id); return; }
       setDemo(true);
     }
   }
@@ -833,7 +908,7 @@ async function payNow(){
     };
     DEMO.bookings.unshift(booking);
     DEMO.taken[h.slot.id] = "booked";
-    DEMO.notifs.unshift({ id:uid("n"), ic:"✅", read:false, mins:0,
+    DEMO.notifs.unshift({ id:uid("n"), ic:"checkCircle", read:false, mins:0,
       titleAr:"اتأكّد حجزك", titleEn:"Booking confirmed",
       bodyAr:`${h.venue.nameAr} — ${h.slot.date} ${fmtTime(h.slot.hour)}، كود ${booking.code}`,
       bodyEn:`${h.venue.nameEn} — ${h.slot.date} ${fmtTime(h.slot.hour)}, code ${booking.code}` });
@@ -863,7 +938,7 @@ async function joinWaitlist(slotId){
   }
   if (S.demo){ DEMO.waitlist.push(slotId); saveDemo(); }
   closeModal();
-  toast(t("waitlistDone"), t("waitlistSub"), "⏳");
+  toast(t("waitlistDone"), t("waitlistSub"), "hourglass");
 }
 
 /* ---------------- AUTH ---------------- */
@@ -886,8 +961,8 @@ function openAuth(mode="login", next=null){
     </form>
     <p class="muted small" style="text-align:center;margin-top:16px;font-weight:800">${t("demoAccounts")}</p>
     <div class="demo-accounts">
-      <button class="demo-acc" data-act="demo-login" data-v="player"><b>🎾 ${t("demoPlayer")}</b><span>player@courtly.demo</span></button>
-      <button class="demo-acc" data-act="demo-login" data-v="admin"><b>🏟️ ${t("demoAdmin")}</b><span>admin@courtly.demo</span></button>
+      <button class="demo-acc" data-act="demo-login" data-v="player"><b class="h-ic">${icon("racket","ic ic-sm")} ${t("demoPlayer")}</b><span>player@courtly.eg</span></button>
+      <button class="demo-acc" data-act="demo-login" data-v="admin"><b class="h-ic">${icon("stadium","ic ic-sm")} ${t("demoAdmin")}</b><span>admin@courtly.eg</span></button>
     </div>`);
 }
 function setUser(user, token){
@@ -902,7 +977,7 @@ async function doAuth(mode, data){
       setUser(d.user || { name:data.name || data.email.split("@")[0], email:data.email, role:d.role||"player" }, d.token || d.accessToken);
       afterAuth(); return;
     }catch(e){
-      if (e.status && e.status < 500){ toast(t("authTitle"), e.message, "🔐", true); return; }
+      if (e.status && e.status < 500){ toast(t("authTitle"), e.message, "lock", true); return; }
       setDemo(true);
     }
   }
@@ -915,7 +990,7 @@ async function doAuth(mode, data){
 }
 function afterAuth(){
   closeModal();
-  toast(`${t("welcome")}، ${S.user.name.split(" ")[0]} 👋`, S.demo ? t("demo") : "", "🎾");
+  toast(`${t("welcome")}، ${S.user.name.split(" ")[0]}`, S.demo ? t("demo") : "", "ball");
   if (authNext){ const n = authNext; authNext = null; n(); }
   else render();
 }
@@ -948,7 +1023,7 @@ async function viewBookings(){
     completed:`<span class="pill soft">${t("completed")}</span>`,
     pending:`<span class="pill amber">${t("pendingPay")}</span>`}[s] || `<span class="pill soft">${esc(s)}</span>`);
   return `<div class="view">
-    <div class="page-head"><div class="eyebrow">🎾 Courtly</div><h1>${t("myBookings")}</h1><p>${t("myBookingsSub")}</p></div>
+    <div class="page-head"><div class="eyebrow">${icon("racket","ic ic-sm")} Courtly</div><h1>${t("myBookings")}</h1><p>${t("myBookingsSub")}</p></div>
     <div class="seg" style="width:max-content;max-width:100%;margin-bottom:20px">
       <button data-act="btab" data-v="upcoming" class="${S.bookingsTab==="upcoming"?"on":""}">${t("upcoming")} (<span class="num">${upcoming.length}</span>)</button>
       <button data-act="btab" data-v="past" class="${S.bookingsTab==="past"?"on":""}">${t("past")} (<span class="num">${past.length}</span>)</button>
@@ -957,7 +1032,7 @@ async function viewBookings(){
       <article class="booking-card">
         <div class="date-badge"><small>${dayName(b.date)}</small><b>${dObj(b.date).getDate()}</b><span>${monthShort(b.date)}</span></div>
         <div class="booking-info"><h3>${esc(venueName(v))}</h3>
-          <div class="bi-meta"><span>📍 ${esc(areaName(v))}</span>
+          <div class="bi-meta"><span class="meta-ic">${icon("pin","ic ic-sm")} ${esc(areaName(v))}</span>
             <span class="time">${fmtTime(b.hour)}–${fmtTime(b.hour+1)}</span>
             <span>${t("court")} <span class="num">${b.court}</span></span>
             <span class="num" dir="ltr">${esc(b.code)}</span></div></div>
@@ -1015,8 +1090,8 @@ async function viewGames(){
   const games = (await loadGames()).filter(g=>S.gamesLevel==="all"||g.level===S.gamesLevel);
   return `<div class="view">
     <div class="page-head" style="display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap">
-      <div><div class="eyebrow">👥 Courtly</div><h1>${t("games")}</h1><p>${t("gamesSub")}</p></div>
-      <button class="btn btn-volt" data-act="create-game">＋ ${t("createGame")}</button></div>
+      <div><div class="eyebrow">${icon("users","ic ic-sm")} Courtly</div><h1>${t("games")}</h1><p>${t("gamesSub")}</p></div>
+      <button class="btn btn-volt" data-act="create-game">${icon("plus","ic ic-sm")} ${t("createGame")}</button></div>
     <div class="filters-row" style="margin-bottom:20px">
       ${[["all",t("allLevels")],["beginner",t("beginner")],["intermediate",t("intermediate")],["advanced",t("advanced")]]
         .map(([v,l])=>`<button class="chip ${S.gamesLevel===v?"on":""}" data-act="glevel" data-v="${v}">${l}</button>`).join("")}
@@ -1026,7 +1101,7 @@ async function viewGames(){
       return `<article class="game-card" style="animation:viewIn .5s ${i*60}ms both">
         <div style="display:flex;justify-content:space-between;gap:10px;align-items:start">
           <div><b style="font-size:1.08rem">${esc(venueName(v))}</b>
-            <div class="muted small">📍 ${esc(areaName(v))} • ${dateLabel(g.date)} • <span class="time">${fmtTime(g.hour)}</span></div></div>
+            <div class="muted small meta-ic">${icon("pin","ic ic-sm")} ${esc(areaName(v))} • ${dateLabel(g.date)} • <span class="time">${fmtTime(g.hour)}</span></div></div>
           <span class="pill ${g.needed?"volt":"soft"}">${g.needed?`<span class="num">${g.needed}</span> ${g.needed===1?t("spotLeft"):t("spotsLeft")}`:t("full")}</span>
         </div>
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1036,7 +1111,7 @@ async function viewGames(){
         <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding-top:8px">
           <div class="avatars">
             ${g.players.map((p,j)=>`<span class="mini-avatar" style="background:${AV_COLORS[j%6]}" title="${esc(p)}">${esc(initials(p))}</span>`).join("")}
-            ${Array.from({length:g.needed},()=>`<span class="spot-empty">＋</span>`).join("")}
+            ${Array.from({length:g.needed},()=>`<span class="spot-empty">${icon("plus","ic ic-sm")}</span>`).join("")}
           </div>
           <div style="display:flex;align-items:center;gap:12px">
             <b class="num">${money(g.price)} ${t("egp")}<small class="muted"> ${t("perPlayer")}</small></b>
@@ -1045,7 +1120,7 @@ async function viewGames(){
           </div>
         </div></article>`;}).join("")}</div>`
     : `<div class="empty"><span class="ball-dot"></span><h3>${t("noGames")}</h3><p>${t("noGamesSub")}</p>
-       <button class="btn btn-volt" data-act="create-game" style="margin-top:10px">＋ ${t("createGame")}</button></div>`}
+       <button class="btn btn-volt" data-act="create-game" style="margin-top:10px">${icon("plus","ic ic-sm")} ${t("createGame")}</button></div>`}
   </div>`;
 }
 function openCreateGame(){
@@ -1066,7 +1141,7 @@ function openCreateGame(){
           <option value="1">1</option><option value="2" selected>2</option><option value="3">3</option></select></div>
       </div>
       <div><label>${t("note")}</label><input name="note" placeholder="${t("notePh")}"></div>
-      <button class="btn btn-volt btn-lg btn-block" type="submit">🎾 ${t("publishGame")}</button>
+      <button class="btn btn-volt btn-lg btn-block" type="submit">${icon("ball","ic ic-sm")} ${t("publishGame")}</button>
     </form>`);
 }
 
@@ -1076,17 +1151,17 @@ async function viewNotifs(){
   if (S.demo === false && S.user){
     try{ const d = await api("/api/notifications");
       const raw = asList(d);
-      if (raw.length) list = raw.map(n=>({ id:n.id, ic:"🔔", read:!!n.read, mins:0,
+      if (raw.length) list = raw.map(n=>({ id:n.id, ic:"bell", read:!!n.read, mins:0,
         titleAr:n.title||"", titleEn:n.title||"", bodyAr:n.body||n.message||"", bodyEn:n.body||n.message||"" }));
     }catch{ setDemo(true); }
   }
   const ago = m => m<60 ? `${m} ${S.lang==="ar"?"دقيقة":"min"}` : m<1440 ? `${Math.round(m/60)} ${S.lang==="ar"?"ساعة":"h"}` : `${Math.round(m/1440)} ${S.lang==="ar"?"يوم":"d"}`;
   return `<div class="view">
     <div class="page-head" style="display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap">
-      <div><div class="eyebrow">🔔 Courtly</div><h1>${t("notifTitle")}</h1></div>
+      <div><div class="eyebrow">${icon("bell","ic ic-sm")} Courtly</div><h1>${t("notifTitle")}</h1></div>
       <button class="btn btn-ghost btn-sm" data-act="mark-all">${t("markAll")}</button></div>
     ${list.length ? list.map(n=>`<div class="notif ${n.read?"":"unread"}">
-        <span class="n-ic">${n.ic}</span>
+        <span class="n-ic">${iconFor(n.ic)}</span>
         <div style="flex:1;min-width:0"><b>${esc(S.lang==="ar"?n.titleAr:n.titleEn)}</b>
           <p>${esc(S.lang==="ar"?n.bodyAr:n.bodyEn)}</p></div>
         <time>${ago(n.mins)}</time></div>`).join("")
@@ -1108,7 +1183,7 @@ function viewProfile(){
         <div style="display:flex;gap:8px;margin-top:11px;flex-wrap:wrap">
           <span class="pill volt">${t("levelWord")} <span class="num">${u.level||3.5}</span> • ${t("intermediate")}</span>
           <span class="pill">${t("memberSince")} <span class="num">${u.since||2025}</span></span>
-          ${u.role==="admin"?`<span class="pill">🏟️ ${t("demoAdmin")}</span>`:""}
+          ${u.role==="admin"?`<span class="pill">${icon("stadium","ic ic-sm")} ${t("demoAdmin")}</span>`:""}
         </div></div>
       ${u.role==="admin"?`<a class="btn btn-volt" href="#/admin">${t("navAdmin")} ←</a>`:""}
     </section>
@@ -1126,9 +1201,9 @@ function viewProfile(){
         <div class="pref-row"><div><b>${t("language")}</b><span>${S.lang==="ar"?"العربية (RTL)":"English (LTR)"}</span></div>
           <button class="btn btn-ghost btn-sm" data-act="lang">${S.lang==="ar"?"English":"العربية"}</button></div>
         <div class="pref-row"><div><b>${t("theme")}</b><span>${S.theme==="dark"?t("dark"):t("light")}</span></div>
-          <button class="btn btn-ghost btn-sm" data-act="theme">${S.theme==="dark"?"☀️ "+t("light"):"🌙 "+t("dark")}</button></div>
+          <button class="btn btn-ghost btn-sm" data-act="theme">${icon(S.theme==="dark"?"sun":"moon","ic ic-sm")} ${S.theme==="dark"?t("light"):t("dark")}</button></div>
       </section>
-      <aside class="card sticky-card"><h3>🎾 ${t("myBookings")}</h3>
+      <aside class="card sticky-card"><h3 class="h-ic">${icon("racket","ic ic-sm")} ${t("myBookings")}</h3>
         <p class="muted" style="margin-bottom:14px">${t("myBookingsSub")}</p>
         <a class="btn btn-volt btn-block" href="#/bookings">${t("viewBookings")}</a>
         <a class="btn btn-ghost btn-block" href="#/games" style="margin-top:10px">${t("games")}</a>
@@ -1183,7 +1258,7 @@ async function viewAdmin(){
   if (!S.user || S.user.role !== "admin"){
     return `<div class="view"><div class="empty" style="margin-top:44px"><span class="ball-dot"></span>
       <h3>${t("adminGate")}</h3><p>${t("adminGateSub")}</p>
-      <button class="btn btn-volt" data-act="demo-login" data-v="admin" style="margin-top:10px">🏟️ admin@courtly.demo</button></div></div>`;
+      <button class="btn btn-volt" data-act="demo-login" data-v="admin" style="margin-top:10px">${icon("stadium","ic ic-sm")} admin@courtly.eg</button></div></div>`;
   }
   let stats = null;
   if (S.demo === false){
@@ -1201,12 +1276,12 @@ async function viewAdmin(){
     pending:`<span class="pill amber">${t("pendingPay")}</span>`,
     cancelled:`<span class="pill red">${t("cancelled")}</span>`}[s]);
   return `<div class="view">
-    <div class="page-head"><div class="eyebrow">🏟️ Courtly Admin</div><h1>${t("admin")}</h1><p>${t("adminSub")}</p></div>
+    <div class="page-head"><div class="eyebrow">${icon("stadium","ic ic-sm")} Courtly Admin</div><h1>${t("admin")}</h1><p>${t("adminSub")}</p></div>
     <div class="admin-grid">
-      <div class="stat-card"><span>💰 ${t("revenueToday")}</span><b>${money(stats?.revenueToday||28900)} <small style="font-size:.95rem">${t("egp")}</small></b><div class="delta">▲ 12% ${S.lang==="ar"?"عن امبارح":"vs yesterday"}</div></div>
-      <div class="stat-card"><span>🎾 ${t("bookingsToday")}</span><b>${stats?.bookingsToday||64}</b><div class="delta">▲ 8 ${S.lang==="ar"?"حجوزات":"bookings"}</div></div>
-      <div class="stat-card"><span>📊 ${t("occupancy")}</span><b>${stats?.occupancy||74}%</b><div class="delta">${S.lang==="ar"?"الذروة ٩٣٪ الجمعة":"Peak 93% Friday"}</div></div>
-      <div class="stat-card"><span>🏷️ ${t("avgPrice")}</span><b>${money(stats?.avgPrice||512)} <small style="font-size:.95rem">${t("egp")}</small></b><div class="delta">▲ 4%</div></div>
+      <div class="stat-card"><span class="h-ic">${icon("wallet","ic ic-sm")} ${t("revenueToday")}</span><b>${money(stats?.revenueToday||28900)} <small style="font-size:.95rem">${t("egp")}</small></b><div class="delta">▲ 12% ${S.lang==="ar"?"عن امبارح":"vs yesterday"}</div></div>
+      <div class="stat-card"><span class="h-ic">${icon("racket","ic ic-sm")} ${t("bookingsToday")}</span><b>${stats?.bookingsToday||64}</b><div class="delta">▲ 8 ${S.lang==="ar"?"حجوزات":"bookings"}</div></div>
+      <div class="stat-card"><span class="h-ic">${icon("chart","ic ic-sm")} ${t("occupancy")}</span><b>${stats?.occupancy||74}%</b><div class="delta">${S.lang==="ar"?"الذروة ٩٣٪ الجمعة":"Peak 93% Friday"}</div></div>
+      <div class="stat-card"><span class="h-ic">${icon("tag","ic ic-sm")} ${t("avgPrice")}</span><b>${money(stats?.avgPrice||512)} <small style="font-size:.95rem">${t("egp")}</small></b><div class="delta">▲ 4%</div></div>
     </div>
     <div class="two-charts">
       <section class="chart-card"><h3>${t("occWeek")}</h3><p class="sub">${t("occupancy")} %</p>
@@ -1247,11 +1322,15 @@ async function viewAdmin(){
 }
 
 /* ---------------- router ---------------- */
-async function render(){
+let lastRouteKey = null;
+async function render(opts = {}){
   renderChrome();
   const { page, param } = route();
   const app = document.getElementById("app");
-  window.scrollTo({ top:0 });
+  const key = page + "/" + (param || "");
+  const routeChanged = key !== lastRouteKey;
+  lastRouteKey = key;
+  const keepY = window.scrollY;
   if (page === "venue") app.innerHTML = await viewVenue(param);
   else if (page === "bookings") app.innerHTML = await viewBookings();
   else if (page === "games") app.innerHTML = await viewGames();
@@ -1260,6 +1339,11 @@ async function render(){
   else if (page === "admin") app.innerHTML = await viewAdmin();
   else app.innerHTML = viewHome();
   bindView();
+  /* New page always starts at the top; in-page re-renders (filters,
+     tabs, language) keep the reader where they were. Instant, so the
+     smooth-scroll CSS can never leave a page mid-way. */
+  if (routeChanged && !opts.keepScroll) window.scrollTo({ top:0, behavior:"instant" });
+  else if (opts.keepScroll) window.scrollTo({ top:keepY, behavior:"instant" });
 }
 function applyPrefs(){
   document.documentElement.lang = S.lang;
@@ -1287,8 +1371,8 @@ function bindView(){
     render().then(()=>{ const n=document.getElementById("fQ"); n?.focus(); n?.setSelectionRange(pos,pos);
       document.getElementById("discover")?.scrollIntoView(); });
   }, 320));
-  document.getElementById("fPrice")?.addEventListener("change", e=>{ S.filters.maxPrice=+e.target.value; render(); });
-  document.getElementById("fSort")?.addEventListener("change", e=>{ S.filters.sort=e.target.value; render(); });
+  document.getElementById("fPrice")?.addEventListener("change", e=>{ S.filters.maxPrice=+e.target.value; render({keepScroll:true}); });
+  document.getElementById("fSort")?.addEventListener("change", e=>{ S.filters.sort=e.target.value; render({keepScroll:true}); });
 }
 const debounce = (fn,ms)=>{ let id; return (...a)=>{ clearTimeout(id); id=setTimeout(()=>fn(...a),ms); }; };
 
@@ -1297,26 +1381,26 @@ document.addEventListener("click", async e=>{
   if (!el) return;
   const act = el.dataset.act, v = el.dataset.v, id = el.dataset.id;
   switch(act){
-    case "lang": S.lang = S.lang==="ar"?"en":"ar"; applyPrefs(); render(); break;
+    case "lang": S.lang = S.lang==="ar"?"en":"ar"; applyPrefs(); render({keepScroll:true}); break;
     case "theme": S.theme = S.theme==="dark"?"light":"dark"; applyPrefs(); renderChrome(); break;
     case "auth": openAuth("login"); break;
     case "auth-mode": openAuth(v, authNext); break;
-    case "demo-login": doAuth("login", { email: v==="admin"?"admin@courtly.demo":"player@courtly.demo", password:"demo" })
+    case "demo-login": doAuth("login", { email: v==="admin"?"admin@courtly.eg":"player@courtly.eg", password: v==="admin"?"Admin123!":"Player123!" })
       .then(()=>{ if (v==="admin" && route().page!=="admin") location.hash="#/admin"; }); break;
     case "logout": S.user=null; S.token=null; store.set("user",null); store.set("token",null);
       location.hash="#/"; render(); break;
     case "notif": location.hash = "#/notifications"; break;
     case "close-modal": closeModal(); break;
     case "close-drawer": if (S.hold) await releaseHold(); closeDrawer(); break;
-    case "release-hold": await releaseHold(); closeDrawer(); toast(t("cancelHold"), "", "↩️"); break;
-    case "fcity": S.filters.city=v; if (S.demo===false) await loadVenues(); render(); break;
-    case "ftype": S.filters.type=v; render(); break;
-    case "clear-filters": S.filters={q:"",city:"all",type:"both",maxPrice:0,sort:"rec"}; render(); break;
+    case "release-hold": await releaseHold(); closeDrawer(); toast(t("cancelHold"), "", "undo"); break;
+    case "fcity": S.filters.city=v; if (S.demo===false) await loadVenues(); render({keepScroll:true}); break;
+    case "ftype": S.filters.type=v; render({keepScroll:true}); break;
+    case "clear-filters": S.filters={q:"",city:"all",type:"both",maxPrice:0,sort:"rec"}; render({keepScroll:true}); break;
     case "date": S.slotDate=v; render().then(()=>document.getElementById("slots")?.scrollIntoView()); break;
     case "scroll-slots": e.preventDefault(); document.getElementById("slots")?.scrollIntoView({behavior:"smooth"}); break;
     case "slot": {
       const slot = S.slots.find(s=>s.id===id); if (!slot) break;
-      if (slot.status==="booked"){ openModal(`${modalHead("⏳ "+t("slotTaken"), t("waitlistSub"))}
+      if (slot.status==="booked"){ openModal(`${modalHead(t("slotTaken"), t("waitlistSub"))}
         <button class="btn btn-volt btn-block" data-act="waitlist" data-id="${esc(slot.id)}">${t("waitlistJoin")}</button>
         <button class="btn btn-ghost btn-block" data-act="close-modal" style="margin-top:10px">${t("pickSlot")}</button>`); }
       else if (slot.status==="open") startHold(slot);
@@ -1330,22 +1414,22 @@ document.addEventListener("click", async e=>{
     case "paymethod": if (S.hold){ S.hold.method=v; renderCheckout(); } break;
     case "pay": payNow(); break;
     case "goto-bookings": closeModal(); location.hash="#/bookings"; break;
-    case "btab": S.bookingsTab=v; render(); break;
+    case "btab": S.bookingsTab=v; render({keepScroll:true}); break;
     case "cancel-booking": confirmCancel(id); break;
     case "do-cancel": {
       if (S.demo===false){ try{ await api(`/api/bookings/${id}`,{method:"DELETE"}); }catch{ setDemo(true); } }
       const b = DEMO.bookings.find(x=>x.id===id); if (b) b.status="cancelled";
-      saveDemo(); closeModal(); toast(t("cancelledOk"), t("refundNote"), "↩️"); render(); break; }
-    case "glevel": S.gamesLevel=v; render(); break;
+      saveDemo(); closeModal(); toast(t("cancelledOk"), t("refundNote"), "undo"); render(); break; }
+    case "glevel": S.gamesLevel=v; render({keepScroll:true}); break;
     case "create-game": openCreateGame(); break;
     case "join-game": {
       if (!S.user){ openAuth("login", ()=>render()); break; }
       if (S.demo===false){ try{ await api(`/api/open-games/${id}/join`,{method:"POST",body:{}}); }catch{ setDemo(true); } }
       const g = DEMO.games.find(x=>x.id===id);
       if (g && g.needed>0 && !g.players.includes(S.user.name)){ g.players.push(S.user.name); g.needed--; saveDemo(); }
-      toast(t("joined")+" 🎾", "", "👥"); render(); break; }
+      toast(t("joined"), "", "users"); render(); break; }
     case "mark-all": DEMO.notifs.forEach(n=>n.read=true); saveDemo(); render(); break;
-    case "pref": S.prefs[v]=!S.prefs[v]; store.set("prefs",S.prefs); render(); break;
+    case "pref": S.prefs[v]=!S.prefs[v]; store.set("prefs",S.prefs); render({keepScroll:true}); break;
     case "venue-toggle": {
       const ven = venueById(id); if (!ven) break;
       ven.paused = !ven.paused;
@@ -1356,7 +1440,7 @@ document.addEventListener("click", async e=>{
       const ven = venueById(id); if (!ven || !input) break;
       ven.price = Math.max(50, +input.value || ven.price);
       DEMO.venueState[id] = { ...(DEMO.venueState[id]||{}), price:ven.price, paused:!!ven.paused };
-      saveDemo(); toast(t("saved"), `${venueName(ven)} — ${money(ven.price)} ${t("egp")}`, "💾"); break; }
+      saveDemo(); toast(t("saved"), `${venueName(ven)} — ${money(ven.price)} ${t("egp")}`, "save"); break; }
   }
 });
 document.addEventListener("submit", async e=>{
@@ -1368,8 +1452,8 @@ document.addEventListener("submit", async e=>{
   } else if (form.id === "promoForm"){
     const code = document.getElementById("promoInput").value.trim().toUpperCase();
     if (!S.hold) return;
-    if (PROMOS[code]){ S.hold.promo = code; renderCheckout(); toast(t("promoOk"), code, "🏷️"); }
-    else toast(t("promoBad"), t("promoHint"), "🏷️", true);
+    if (PROMOS[code]){ S.hold.promo = code; renderCheckout(); toast(t("promoOk"), code, "tag"); }
+    else toast(t("promoBad"), t("promoHint"), "tag", true);
   } else if (form.id === "gameForm"){
     const d = Object.fromEntries(new FormData(form));
     const venue = venueById(d.venueId);
@@ -1378,13 +1462,27 @@ document.addEventListener("submit", async e=>{
       price: Math.round(slotPrice(venue,+d.hour)/4), noteAr:d.note||"", noteEn:d.note||"" };
     if (S.demo===false){ try{ await api("/api/open-games",{method:"POST",body:game}); }catch{ setDemo(true); } }
     if (S.demo){ DEMO.games.unshift(game); saveDemo(); }
-    closeModal(); toast(t("gamePublished"), t("gamePublishedSub"), "🎾"); render();
+    closeModal(); toast(t("gamePublished"), t("gamePublishedSub"), "ball"); render();
   }
 });
 document.addEventListener("keydown", e=>{
   if (e.key === "Escape"){ closeModal(); if (S.hold) releaseHold(); closeDrawer(); }
 });
-window.addEventListener("hashchange", render);
+window.addEventListener("hashchange", () => render());
+/* Mobile keyboard: bottom nav would float over the form — hide it
+   while a field is focused, restore on blur. */
+document.addEventListener("focusin", e=>{
+  if (e.target.matches("input,select,textarea")) document.body.classList.add("kb-open");
+});
+document.addEventListener("focusout", e=>{
+  if (e.target.matches("input,select,textarea"))
+    setTimeout(()=>{ if (!document.activeElement?.matches("input,select,textarea")) document.body.classList.remove("kb-open"); }, 60);
+});
+if (window.visualViewport){
+  const vv = window.visualViewport;
+  const onVv = ()=> document.documentElement.style.setProperty("--vvh", vv.height + "px");
+  vv.addEventListener("resize", onVv); onVv();
+}
 
 /* live demo ticker: a slot flips to held now and then */
 setInterval(()=>{
@@ -1394,7 +1492,7 @@ setInterval(()=>{
   const slot = open[Math.floor(Math.random()*open.length)];
   DEMO.taken[slot.id] = "held"; saveDemo();
   refreshSlots(slot.id);
-  toast(t("liveFlip"), `${fmtTime(slot.hour)} • ${t("court")} ${slot.court} — ${t("liveFlipSub")}`, "🔥");
+  toast(t("liveFlip"), `${fmtTime(slot.hour)} • ${t("court")} ${slot.court} — ${t("liveFlipSub")}`, "flame");
   setTimeout(()=>{ if (DEMO.taken[slot.id]==="held"){ delete DEMO.taken[slot.id]; saveDemo(); refreshSlots(); } }, 45000);
 }, 40000);
 
@@ -1413,7 +1511,7 @@ setInterval(()=>{
   if (qs.get("as")){
     const admin = qs.get("as") === "admin";
     setUser({ name: admin ? (S.lang==="ar"?"مدير كورتلي":"Courtly Manager") : (S.lang==="ar"?"عمر فاروق":"Omar Farouk"),
-      email: admin ? "admin@courtly.demo" : "player@courtly.demo",
+      email: admin ? "admin@courtly.eg" : "player@courtly.eg",
       role: admin ? "admin" : "player", level:3.5, since:"2025" }, "demo-token");
   }
   await render();
