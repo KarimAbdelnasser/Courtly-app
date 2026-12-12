@@ -52,6 +52,9 @@ export function sslFor(conn: string | undefined): false | { rejectUnauthorized: 
 function pgDb(conn: string): Db {
   const pool = new Pool({
     connectionString: conn,
+    // DB_SCHEMA lets Courtly share a Postgres instance with other apps
+    // (e.g. one free Render database) without table-name collisions.
+    options: process.env.DB_SCHEMA ? `-c search_path=${process.env.DB_SCHEMA}` : undefined,
     ssl: sslFor(conn),
     max: 10,
     idleTimeoutMillis: 30000,
@@ -146,6 +149,9 @@ export function getDb(): Promise<Db> {
       }
       console.warn('[courtly] DATABASE_URL not set — DEMO mode: embedded Postgres, seeded data, resets on restart.');
       db = await pgliteDb(process.env.COURTLY_DATA_DIR || undefined);
+    }
+    if (conn && process.env.DB_SCHEMA) {
+      await db.exec(`CREATE SCHEMA IF NOT EXISTS "${process.env.DB_SCHEMA.replace(/[^a-zA-Z0-9_]/g, '')}"`);
     }
     // Multi-statement DDL via exec (PGlite query() is single-statement).
     await db.exec(SCHEMA);
