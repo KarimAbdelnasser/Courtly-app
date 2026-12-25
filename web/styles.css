@@ -618,3 +618,62 @@ body.kb-open .bottomnav{transform:translateY(110%);opacity:0;pointer-events:none
 .btn:active,.chip:active,.slot:active{transform:scale(.97)}
 @media (hover:hover){.venue-card:hover{transform:translateY(-3px)}}
 input,select,textarea{font-size:16px}
+
+/* ---------- glass fields and buttons ----------
+   One recipe for every field and button: a bright top edge, a clear middle, a soft lower glow.
+   --gt is the tint under the glass; blur is kept to the few places that have something behind them. */
+:root{
+  --gl:linear-gradient(180deg,#ffffffe6,#ffffff4d 48%,#ffffffb3);
+  --gls:inset 0 0 0 1px #ffffffe6,inset 0 1.5px 1px #fff,inset 0 -9px 12px -9px #fff,0 0 0 1px #07231b1f,0 9px 20px -10px #07231b73;
+  --glc:linear-gradient(180deg,#ffffff80,#ffffff14 44%,#ffffff40);
+  --glcs:inset 0 0 0 1px #ffffff66,inset 0 1.5px 1px #ffffffd9,inset 0 -9px 12px -9px #ffffff99,0 10px 22px -10px #07231b80;
+  --spring:transform .5s cubic-bezier(.3,1.7,.45,1),box-shadow .18s,background-color .18s,color .18s;
+}
+html[data-theme="dark"]{
+  --gl:linear-gradient(180deg,#ffffff38,#ffffff0f 48%,#ffffff26);
+  --gls:inset 0 0 0 1px #ffffff38,inset 0 1.5px 1px #ffffff99,inset 0 -9px 12px -9px #ffffff59,0 9px 20px -10px #000c;
+}
+.icon-btn,.btn-ghost,.chip,.select,.search-box,.promo-row input,.price-input,
+.form input:not([type=checkbox]):not([type=radio]),.form select,.form textarea{
+  border:0;border-radius:999px;background:var(--gl),var(--gt,var(--surface-2));box-shadow:var(--gls);transition:var(--spring);
+}
+.form textarea{border-radius:26px}
+.btn,.chip,.icon-btn{transition:var(--spring)}
+.btn{border-radius:999px}
+.btn-volt{background:var(--glc),var(--volt);box-shadow:var(--glcs)}
+.btn-volt:hover{background:var(--glc),#d6ff57}
+.btn-ink{background:linear-gradient(180deg,#ffffff4d,#ffffff0a 44%,#ffffff26),var(--ink);box-shadow:var(--glcs)}
+html[data-theme="dark"] .btn-ink{background:var(--glc),var(--volt)}
+.btn-danger{background:var(--gl),var(--red-bg);box-shadow:var(--gls)}
+.chip.on{background:linear-gradient(180deg,#ffffff4d,#ffffff0a 44%,#ffffff26),var(--ink);box-shadow:var(--glcs)}
+html[data-theme="dark"] .chip.on,html[data-theme="dark"] .seg button.on{background:var(--glc),var(--volt);box-shadow:var(--glcs)}
+.seg{border-radius:999px}.seg button{border-radius:999px;transition:var(--spring)}
+.seg button.on{background:var(--gl),var(--surface);box-shadow:var(--gls)}
+.search-box:focus-within,.promo-row input:focus,.price-input:focus,.select:focus-visible,
+.form input:not([type=checkbox]):not([type=radio]):focus,.form select:focus,.form textarea:focus{
+  outline:3px solid var(--volt-2);outline-offset:2px;background:var(--gl),var(--surface);box-shadow:var(--gls);
+}
+/* hero search: the white card goes, the glass sits straight on the court green */
+.hero-search,html[data-theme="dark"] .hero-search{background:none;box-shadow:none;padding:0;gap:10px;color:#fff}
+.hero-search .field{
+  border-radius:999px;background:linear-gradient(180deg,#ffffff40,#ffffff14 46%,#ffffff2e);
+  box-shadow:inset 0 0 0 1px #ffffff40,inset 0 1.5px 1px #ffffffb3,inset 0 -9px 12px -9px #ffffff80,0 10px 24px -10px #000a;
+  -webkit-backdrop-filter:blur(8px) saturate(160%);backdrop-filter:blur(8px) saturate(160%);transition:var(--spring);
+}
+.hero-search .field:focus-within{outline:3px solid var(--volt);outline-offset:2px}
+.hero-search .field-ic,.hero-search input,.hero-search select{color:#fff}
+.hero-search input::placeholder{color:#d8e6d6;opacity:1}
+.hero-search option{color:#0c241c;background:#fff}
+.btn:active,.chip:active,.icon-btn:active,.seg button:active,.hero-search .field:active{transform:scale(1.04,.92)}
+@media (prefers-reduced-transparency:reduce){
+  .hero-search .field{background:var(--ink-3);-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .btn:active,.chip:active,.icon-btn:active,.seg button:active,.hero-search .field:active{transform:none}
+}
+/* a little colour behind the glass in the login, checkout and new-game windows */
+.modal{background:radial-gradient(circle at 100% 0,color-mix(in srgb,var(--volt) 34%,transparent),transparent 46%),radial-gradient(circle at 0 100%,color-mix(in srgb,var(--ink-3) 22%,transparent),transparent 52%),var(--surface)}
+.modal .form input{--gt:color-mix(in srgb,var(--surface) 55%,transparent)}
+.search-box input::placeholder,.form input::placeholder,.promo-row input::placeholder{color:var(--muted);opacity:1}
+.demo-acc{border:0;border-radius:22px;background:var(--gl),var(--surface-2);box-shadow:var(--gls);transition:var(--spring)}
+.x-btn{border:0;border-radius:50%;background:var(--gl),var(--surface-2);box-shadow:var(--gls)}
